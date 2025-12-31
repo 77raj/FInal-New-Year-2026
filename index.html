@@ -14,7 +14,7 @@
         .active { display: flex; animation: fadeIn 0.8s forwards; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* PAGE 1: CYBERPUNK NEON GRID (No Image Needed) */
+        /* PAGE 1: CYBERPUNK NEON GRID */
         #page1 {
             background: linear-gradient(to bottom, #000 0%, #111 100%);
             background-image: linear-gradient(var(--primary) 1px, transparent 1px), linear-gradient(90deg, var(--primary) 1px, transparent 1px);
@@ -36,18 +36,22 @@
             font-size: 1.1rem; cursor: pointer; letter-spacing: 5px; animation: pulse 1.5s infinite;
         }
 
-        /* PAGE 2: MESSAGE CARD */
-        #page2 { background: #fdf2f2; color: #333; }
+        /* GLASS CARDS (Pages 2 & 3) */
         .glass-card {
             background: white; padding: 40px 20px; border-radius: 30px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 85%; max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 85%; max-width: 400px; color: #333;
         }
         .cat-img { width: 120px; margin-bottom: 20px; }
         .typewriter { font-size: 1.3rem; font-weight: 600; line-height: 1.5; color: #444; min-height: 100px; }
-        .next-btn { margin-top: 30px; padding: 15px 40px; background: #333; color: white; border: none; border-radius: 50px; cursor: pointer; }
+        
+        /* Buttons container */
+        .btn-container { display: flex; gap: 15px; justify-content: center; margin-top: 25px; }
+        .next-btn { padding: 12px 35px; background: #333; color: white; border: none; border-radius: 50px; cursor: pointer; font-weight: 600; }
+        .yes-btn { background: #ff4d6d; }
+        .no-btn { padding: 12px 35px; background: #999; color: white; border: none; border-radius: 50px; cursor: pointer; transition: 0.1s; }
 
-        /* PAGE 3: FIREWORKS FINALE (No Image Needed) */
-        #page3 { background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%); }
+        /* PAGE 4: FIREWORKS FINALE */
+        #page4 { background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%); }
         .hny-text { 
             font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 4rem;
             text-transform: uppercase; line-height: 0.9; z-index: 10;
@@ -57,7 +61,6 @@
             text-transform: none; text-shadow: 0 0 20px var(--primary); margin-top: 10px;
         }
         .secret-note { position: absolute; bottom: 40px; padding: 0 20px; font-size: 0.85rem; color: #888; }
-        canvas { position: absolute; top: 0; left: 0; z-index: 1; }
 
         @keyframes pulse { 0% { opacity: 0.7; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
     </style>
@@ -70,44 +73,83 @@
         </div>
     </div>
 
-    <div id="page2" class="page">
+    <div id="page2" class="page" style="background: #fdf2f2;">
         <div class="glass-card">
             <img src="https://media.tenor.com/7S_E6u66_84AAAAi/peach-goma.gif" alt="Cute Cat" class="cat-img">
-            <div id="text" class="typewriter"></div>
-            <button id="btn2" class="next-btn" style="display:none;" onclick="showPage(3)">CONTINUE</button>
+            <div id="text2" class="typewriter"></div>
+            <button id="btn2" class="next-btn" style="display:none;" onclick="showPage(3)">One more thing...</button>
         </div>
     </div>
 
-    <div id="page3" class="page">
+    <div id="page3" class="page" style="background: #e8f9ff;">
+        <div class="glass-card">
+            <img src="https://media.tenor.com/97y4p6R_K60AAAAi/peach-goma.gif" alt="Cute Cat 2" class="cat-img">
+            <div id="text3" class="typewriter"></div>
+            <div id="choice-container" class="btn-container" style="display:none;">
+                <button class="next-btn yes-btn" onclick="showPage(4)">Yes! ❤️</button>
+                <button id="no-button" class="no-btn" onmouseover="moveButton()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page4" class="page">
         <h1 class="hny-text">Happy<br>New Year<br><span class="silpi-name">Silpi</span></h1>
         <div class="secret-note">As 2026 begins, I hope we continue this—whatever this beautiful thing is—into the new year, together. ✨</div>
     </div>
 
     <script>
-        const message = "I met you in December 2025, and somehow that was enough to make the whole year feel good. Even though I found you at the very end, you became the best part of my year. Thank you for coming into my life.";
-        
+        const msg2 = "I met you in December 2025, and somehow that was enough to make the whole year feel good. Even though I found you at the very end, you became the best part of my year. Thank you for coming into my life.";
+        const msg3 = "Before 2026 starts, I have a small request... Can you promise to keep being the most interesting person in my favorite notifications? 😊";
+
         function showPage(pageNo) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.getElementById('page' + pageNo).classList.add('active');
 
             if(pageNo === 2) {
-                let i = 0;
-                function type() {
-                    if (i < message.length) {
-                        document.getElementById('text').innerHTML += message.charAt(i);
-                        i++; setTimeout(type, 30);
-                    } else { document.getElementById('btn2').style.display = "inline-block"; }
-                }
-                type();
+                typeEffect('text2', msg2, 'btn2');
             }
-            if(pageNo === 3) { launchFireworks(); }
+            if(pageNo === 3) {
+                typeEffect('text3', msg3, 'choice-container');
+            }
+            if(pageNo === 4) {
+                launchInfiniteFireworks();
+            }
         }
 
-        function launchFireworks() {
-            let end = Date.now() + (10 * 1000);
+        function typeEffect(elementId, text, btnId) {
+            let i = 0;
+            const target = document.getElementById(elementId);
+            target.innerHTML = "";
+            function type() {
+                if (i < text.length) {
+                    target.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 30);
+                } else {
+                    document.getElementById(btnId).style.display = (btnId === 'choice-container') ? "flex" : "inline-block";
+                }
+            }
+            type();
+        }
+
+        function moveButton() {
+            const btn = document.getElementById('no-button');
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight);
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function launchInfiniteFireworks() {
             (function frame() {
-                confetti({ particleCount: 10, spread: 90, origin: { y: 0.6 }, colors: ['#00f2ff', '#ff007a', '#ffffff'] });
-                if (Date.now() < end) requestAnimationFrame(frame);
+                confetti({ 
+                    particleCount: 2, 
+                    spread: 60, 
+                    origin: { y: 0.7, x: Math.random() }, 
+                    colors: ['#00f2ff', '#ff007a', '#ffffff', '#ffff00'] 
+                });
+                requestAnimationFrame(frame);
             }());
         }
     </script>
